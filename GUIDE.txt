@@ -1,0 +1,25 @@
+Ở đây, có 2 cảm biến là icp-10101 (cảm biến áp suất và nhiệt độ) và zmod4410 (cảm biến chất lượng không khí trong nhà):
+
+2 struct lưu các giá trị trả về của 2 cảm biến là: icp10101_results_t (3 giá trị) và zmod_results_t (4 giá trị)
+typedef struct {
+    float pressure;       // Pressure (Pa)
+    float temperature;    // Temperature (oC)
+    float altitude;       // Altitude (m)
+} icp10101_results_t;
+
+typedef struct {
+    float iaq;      // Chi so IAQ (0.0 - 5.0)
+    float tvoc;     // TVOC (mg/m^3)
+    float eco2;     // eCO2 (ppm)
+    float etoh;     // Ethanol (ppm)
+    uint8_t new_data_available; // Co bao co du lieu moi (1: Co, 0: Khong)
+} zmod_results_t;
+Chú ý: Ban đầu thì các giá trị trong struct zmod_results_t đều = 0. Sau 3 phút (60samples) mới bắt đầu có số (trả về giá trị). Kiểm nghiệm bằng cách thổi hơi vào cảm biếnđể xem các giá trị đọc về có thay đổi hay không.
+
+Đối với cảm biến icp10101, trong file icp10101_driver.c có 2 chỗ cần calib đầu tiên là:
+(90)	*temperature = *temperature - 5.8f; //bu nhiet
+Đi đến chỗ thoáng khí, check web https://thoitiet360.edu.vn/ho-chi-minh để chỉnh giá trị bù nhiệt (-5.8f) để *temperature gần với nhiệt độ đo được trên web(sai số cảm biến +-1 độ C)
+
+Thứ hai là:
+(9)     static float offset_altitude = 15.24f; // do cao offset tuy thuoc thuc te
+Check web https://en-gb.topographic-map.com/map-cmqjcz/Ho-Chi-Minh-City/?center=10.78607%2C106.65471&zoom=19&popup=10.78613%2C106.6537 xem vị trí hiện tại cao bao nhiêu rồi sửa giá trị 15.24f thành giá trị đó (có thể tự chế phần thập phân)
